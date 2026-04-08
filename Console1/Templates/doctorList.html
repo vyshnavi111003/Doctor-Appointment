@@ -1,0 +1,884 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Doctors List</title>
+    <!-- Bootstrap 5.0 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+</head>
+<body class="bg-light">
+<!--<h1 class="text-primary text-center">DOCTOR LIST</h1>-->
+<!-- TOP NAVBAR -->
+<nav class="navbar navbar-expand-lg bg-white border-bottom border-2 border-primary sticky-top">
+    <div class="container-fluid px-4">
+        <span class="navbar-brand fw-bold text-primary">DOCTORS LIST</span>
+        <div class="collapse navbar-collapse justify-content-end">
+            <ul class="navbar-nav">
+                <li class="nav-item"><span class="nav-link text-dark">DASHBOARD</span></li>
+                <li class="nav-item"><span class="nav-link fw-bold text-primary">DOCTORS</span></li>
+                <li class="nav-item"><span class="nav-link text-dark">APPOINTMENTS</span></li>
+                <li class="nav-item"><span class="nav-link text-dark">PATIENTS</span></li>
+                <li class="nav-item"><span class="nav-link text-dark">REPORTS</span></li>
+                <li class="nav-item"><span class="nav-link text-dark">ADMIN</span></li>
+<!--                <li class="nav-item"><span class="nav-link text-dark"><a href="{% url 'login' %}" class="btn btn-primary">Login</a></span></li>-->
+<!--                 <li class="nav-item"><span class="nav-link text-dark"><a href="{% url 'register' %}" class="btn btn-danger">Register</a></span></li>-->
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid">
+    <div class="row">
+        <!-- SIDEBAR -->
+        <div class="col-md-2 p-0 border-end border-primary">
+            <div class="list-group list-group-flush">
+                <div class="list-group-item bg-light fw-bold">Main Menu</div>
+                <div class="list-group-item">Dashboard</div>
+                <div class="list-group-item text-primary fw-bold bg-light">DOCTORS</div>
+                <div class="list-group-item">Appointments</div>
+                <div class="list-group-item">Patients</div>
+                <div class="list-group-item">Reports</div>
+                <div class="list-group-item">Settings</div>
+            </div>
+        </div>
+
+        <!-- CONTENT -->
+        <div class="col-md-10 p-4">
+            <h2 class="border-bottom pb-2 mb-4 text-primary border-primary">DOCTORS LIST</h2>
+
+            <!-- Search Section with ADD button -->
+            <div class="d-flex gap-2 mb-4">
+                <form class="d-flex" role="search" method="get" action="{% url 'search' %}" style="width:90%;">
+                    <input class="form-control me-2" name="query" type="search" placeholder="Search" aria-label="Search"/>
+                    <button class="btn btn-outline-success btn-primary text-white" type="submit">Search</button>
+                </form>
+                <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addModal">
+                    <i class="bi bi-plus-lg"></i> ADD DOCTOR
+                </button>
+            </div>
+
+            <!-- Doctors Table -->
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-primary">
+                        <tr>
+                            <th>EMPLOYEE ID</th>
+                            <th>NAME</th>
+                            <th>EMAIL</th>
+                            <th>PHONE NUMBER</th>
+                            <th>Category</th>
+                            <th>Sub_Category</th>
+                            <th>ACTIONS</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        {% for doctor in doctor %}
+                        <tr>
+                            <td>{{doctor.Employee_id|default:'-'}}</td>
+                            <td>{{doctor.full_name}}</td>
+                            <td>{{doctor.official_email}}</td>
+                            <td>{{doctor.mobile_number}}</td>
+                            <td>{{ doctor.category.primary_specialization|default:'-' }}</td>
+                            <td>{{ doctor.sub_category.sub_specialization|default:'-' }}</td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <!-- VIEW Button with modal for each doctor -->
+                                    <button type="button" class="btn btn-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#viewModal{{doctor.id}}">
+                                        VIEW
+                                    </button>
+
+                                    <!-- EDIT Button -->
+                                    <button type="button" class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#editModal{{doctor.id}}">
+                                        EDIT
+                                    </button>
+
+                                    <!-- DELETE Button -->
+                                    <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal{{doctor.id}}">
+                                        DELETE
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center">No doctors found</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Table Footer -->
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <span class="text-primary">Showing 1 to 8 of 100 entries</span>
+                <nav aria-label="Page navigation example">
+                    <ul class="pagination">
+                        <li class="page-item">
+                            <a class="page-link" href="#" aria-label="Previous">
+                                <span aria-hidden="true">&laquo;</span>
+                            </a>
+                        </li>
+                        <li class="page-item"><a class="page-link" href="#">1</a></li>
+                        <li class="page-item"><a class="page-link" href="#">2</a></li>
+                        <li class="page-item"><a class="page-link" href="#">3</a></li>
+                        <li class="page-item">
+                            <a class="page-link" href="#" aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="text-primary">Rows per page:</span>
+                    <select class="form-select form-select-sm w-auto" onchange="window.location.href=this.value;">
+                        <option value="?rows=10">10</option>
+                        <option value="?rows=25">25</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ADD MODAL -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white sticky-top">
+                <h5 class="modal-title">ADD DOCTOR INFO</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+                <form method="POST" action="{% url 'add_Doctor' %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <!-- Employee ID -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">Employee ID:</label>
+                        <input type="text" class="form-control" name="Employee_id" maxlength="10">
+                    </div>
+
+                    <!-- Full name -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">Full name:</label>
+                        <input type="text" class="form-control" name="full_name" required>
+                    </div>
+
+                    <!-- Image -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">Profile Image:</label>
+                        <input type="file" class="form-control" name="profile_image" accept="image/*">
+                    </div>
+
+                    <!-- Biography about doctor -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">About Doctor:</label>
+                        <textarea class="form-control" name="About_doctor" rows="3" required></textarea>
+                    </div>
+
+                    <!-- Primary specialization & Mobile number -->
+                    <div class="row mb-3">
+    <div class="col-md-6">
+        <label class="form-label fw-bold text-primary">Primary Specialization</label>
+        <select name="category" id="add_category" class="form-control" onchange="filterSubCategories(this.value, 'add_sub_category')">
+            <option value="">Select Specialization</option>
+            {% for cat in categories %}
+            <option value="{{ cat.id }}">{{ cat.primary_specialization }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label fw-bold text-primary">Mobile number:</label>
+        <input type="tel" class="form-control" name="mobile_number" pattern="[0-9]{10}" title="Please enter exactly 10 digits" required>
+    </div>
+</div>
+
+                    <!-- Date of birth & Gender -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Date of birth:</label>
+                            <input type="date" class="form-control" name="date_of_birth" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Gender:</label>
+                            <select class="form-select" name="gender" required>
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Sub specializations & Department -->
+                    <!-- Sub specializations & Department -->
+<div class="row mb-3">
+    <div class="col-md-6">
+        <label class="form-label fw-bold text-primary">Sub Specialization</label>
+        <select name="sub_category" id="add_sub_category" class="form-control">
+            <option value="">Select Sub Specialization</option>
+            {% for sub in subcategories %}
+            <option value="{{ sub.id }}" data-category="{{ sub.category.id }}">{{ sub.sub_specialization }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col-md-6">
+        <label class="form-label fw-bold text-primary">Department:</label>
+<!--        <input type="text" class="form-control" name="department" required>-->
+        <select name="sub_category1" id="add_sub_category1" class="form-control">
+            <option value="">Select department</option>
+            {% for sub1 in subcategories1 %}
+            <option value="{{ sub1.id }}" data-category="{{ sub1.category1.id }}">{{ sub1.department }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</div>
+
+                    <!-- Qualifications & Years of experience -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Qualifications:</label>
+<!--                            <select class="form-select" name="qualification_options" required>-->
+<!--                                <option value="">Select Qualification</option>-->
+<!--                                <option value="MBBS">MBBS</option>-->
+<!--                                <option value="MD">MD</option>-->
+<!--                                <option value="MS">MS</option>-->
+<!--                                <option value="DM">DM</option>-->
+<!--                            </select>-->
+                            <select name="category1" id="add_category1" class="form-control" onchange="filterSubCategories1(this.value, 'add_sub_category1')">
+                                <option value="">Select Qualification</option>
+                                {% for cat1 in categories1 %}
+                                <option value="{{ cat1.id }}">{{ cat1.qualification_options }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Years of experience:</label>
+                            <input type="number" class="form-control" name="years_of_experience" min="0" max="70" required>
+                        </div>
+                    </div>
+
+                    <!-- Medical registration number & Medical council name -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Medical registration number:</label>
+                            <input type="text" class="form-control" name="medical_registration_number" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Medical council name:</label>
+                            <select class="form-select" name="medical_council_name" required>
+                                <option value="">Select Council</option>
+                                <option value="State">State</option>
+                                <option value="National">National</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Alternate contact number & Official email -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Alternate contact number:</label>
+                            <input type="tel" class="form-control" name="alternate_number" pattern="[0-9]{10}" title="Please enter 10 digits">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Official email:</label>
+                            <input type="email" class="form-control" name="official_email" required>
+                        </div>
+                    </div>
+
+                    <!-- Consultation languages & Emergency contact -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Consultation languages:</label>
+                            <input type="text" class="form-control" name="consultation_languages" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Emergency contact:</label>
+                            <input type="tel" class="form-control" name="emergency_contact_number" pattern="[0-9]{10}" title="Please enter 10 digits">
+                        </div>
+                    </div>
+
+                    <!-- Employment type & Hospital clinic name -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Employment type:</label>
+                            <select class="form-select" name="Employment_type" required>
+                                <option value="">Select Type</option>
+                                <option value="Full-time">Full-time</option>
+                                <option value="Consultant">Consultant</option>
+                                <option value="Visiting">Visiting</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Hospital clinic name:</label>
+                            <input type="text" class="form-control" name="hospital_name" required>
+                        </div>
+                    </div>
+
+                    <!-- Branch location & Room cabin number -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Branch location:</label>
+                            <input type="text" class="form-control" name="location" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Room cabin number:</label>
+                            <input type="text" class="form-control" name="Room_number">
+                        </div>
+                    </div>
+
+                    <!-- Shift timings & On call availability -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Shift timings:</label>
+                            <input type="text" class="form-control" name="shift_timings" placeholder="e.g., 9 AM - 5 PM" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">On call availability:</label>
+                            <select class="form-select" name="on_call_availability" required>
+                                <option value="">Select</option>
+                                <option value="Yes">Yes</option>
+                                <option value="No">No</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="text-center border-top pt-3 mt-3">
+                        <button type="submit" class="btn btn-primary px-4">SAVE</button>
+                        <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">CANCEL</button>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer bg-light sticky-bottom">
+                <span class="text-primary fw-bold">ADD DOCTOR</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- View Modals for each doctor (Static - populated from Django data) -->
+{% for doctor in doctor %}
+<!-- VIEW MODAL {{doctor.id}} -->
+<div class="modal fade" id="viewModal{{doctor.id}}" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white sticky-top">
+                <h5 class="modal-title">DOCTOR INFORMATION</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+                <div class="card border">
+                    <div class="card-body">
+                        <div class="row border-bottom pb-2 mb-2">
+                            <div class="col-6 border-end">
+                                <strong class="text-primary">Employee ID:</strong> {{doctor.Employee_id|default:'-'}}
+                            </div>
+                            <div class="col-6">
+                                <strong class="text-primary">Record ID:</strong> {{doctor.id}}
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-3 border-bottom pb-2 mb-2">
+                            {% if doctor.profile_image %}
+                            <img src="{{doctor.profile_image.url}}" style="width:120px; height:140px; object-fit:cover;" class="border">
+                            {% else %}
+                            <div class="border d-flex align-items-center justify-content-center bg-light" style="width:120px; height:140px;">
+                                <span class="text-muted">No Image</span>
+                            </div>
+                            {% endif %}
+                            <div class="flex-grow-1">
+                                <div class="border-bottom mb-2 pb-2">
+                                    <strong class="text-primary">Full Name:</strong> {{doctor.full_name}}
+                                </div>
+                                <div class="border-bottom mb-2 pb-2">
+                                    <strong class="text-primary">Gender:</strong> {{doctor.gender|default:''}}
+                                </div>
+                                <div>
+                                    <strong class="text-primary">Date of Birth:</strong> {{doctor.date_of_birth|date:'Y-m-d'|default:''}}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="border-bottom pb-2 mb-2">
+                            <div class="bg-primary text-white p-2 fw-bold">About Doctor:</div>
+                            <div class="p-2">{{doctor.About_doctor|default:''}}</div>
+                        </div>
+
+                        <div class="border-bottom pb-2 mb-2">
+                            <div class="row">
+                                <div class="col-4 fw-bold bg-light p-2 border-end">Primary Specialization:</div>
+                                <div class="col-8 p-2">{{doctor.category.primary_specialization|default:''}}</div>
+                            </div>
+                            <div class="row border-top">
+                                <div class="col-4 fw-bold bg-light p-2 border-end">Sub-Specialization(s):</div>
+                                <div class="col-8 p-2">{{doctor.sub_category.sub_specialization|default:''}}</div>
+                            </div>
+                            <div class="row border-top">
+                                <div class="col-4 fw-bold bg-light p-2 border-end">Department:</div>
+                                <div class="col-8 p-2">{{doctor.sub_category1.department|default:''}}</div>
+                            </div>
+                        </div>
+
+                        <div class="border-bottom pb-2 mb-2">
+                            <div class="row">
+                                <div class="col-4 fw-bold bg-light p-2 border-end">Qualifications:</div>
+                                <div class="col-8 p-2">{{doctor.category1.qualification_options|default:''}}</div>
+                            </div>
+                            <div class="row border-top">
+                                <div class="col-4 fw-bold bg-light p-2 border-end">Years of Experience:</div>
+                                <div class="col-8 p-2">{{doctor.years_of_experience|default:''}}</div>
+                            </div>
+                            <div class="row border-top">
+                                <div class="col-4 fw-bold bg-light p-2 border-end">Medical Reg. Number:</div>
+                                <div class="col-8 p-2">{{doctor.medical_registration_number|default:''}}</div>
+                            </div>
+                            <div class="row border-top">
+                                <div class="col-4 fw-bold bg-light p-2 border-end">Medical Council:</div>
+                                <div class="col-8 p-2">{{doctor.medical_council_name|default:''}}</div>
+                            </div>
+                        </div>
+
+                        <div class="border-bottom pb-2 mb-2">
+                            <div class="row">
+                                <div class="col-4 fw-bold bg-light p-2 border-end">Official Email:</div>
+                                <div class="col-8 p-2">{{doctor.official_email|default:''}}</div>
+                            </div>
+                            <div class="row border-top">
+                                <div class="col-4 fw-bold bg-light p-2 border-end">Mobile Number:</div>
+                                <div class="col-8 p-2">+91-{{doctor.mobile_number|default:''}}</div>
+                            </div>
+                            <div class="row border-top">
+                                <div class="col-4 fw-bold bg-light p-2 border-end">Alternate Contact:</div>
+                                <div class="col-8 p-2">+91-{{doctor.alternate_number|default:''}}</div>
+                            </div>
+                            <div class="row border-top">
+                                <div class="col-4 fw-bold bg-light p-2 border-end">Consultation Languages:</div>
+                                <div class="col-8 p-2">{{doctor.consultation_languages|default:''}}</div>
+                            </div>
+                        </div>
+
+                        <div class="pb-2 mb-2">
+                            <div class="row">
+                                <div class="col-4 fw-bold bg-light p-2 border-end">Emergency Contact:</div>
+                                <div class="col-8 p-2">{{doctor.emergency_contact_number|default:''}}</div>
+                            </div>
+                            <div class="row border-top">
+                                <div class="col-4 fw-bold bg-light p-2 border-end">Employment Type:</div>
+                                <div class="col-8 p-2">{{doctor.Employment_type|default:''}}</div>
+                            </div>
+                            <div class="row border-top">
+                                <div class="col-4 fw-bold bg-light p-2 border-end">Hospital / Clinic:</div>
+                                <div class="col-8 p-2">{{doctor.hospital_name|default:''}}</div>
+                            </div>
+                            <div class="row border-top">
+                                <div class="col-4 fw-bold bg-light p-2 border-end">Branch / Location:</div>
+                                <div class="col-8 p-2">{{doctor.location|default:''}}</div>
+                            </div>
+                            <div class="row border-top">
+                                <div class="col-4 fw-bold bg-light p-2 border-end">Room / Cabin Number:</div>
+                                <div class="col-8 p-2">{{doctor.Room_number|default:''}}</div>
+                            </div>
+                            <div class="row border-top">
+                                <div class="col-4 fw-bold bg-light p-2 border-end">Shift Timings:</div>
+                                <div class="col-8 p-2">{{doctor.shift_timings|default:''}}</div>
+                            </div>
+                            <div class="row border-top">
+                                <div class="col-4 fw-bold bg-light p-2 border-end">On-Call Availability:</div>
+                                <div class="col-8 p-2">{{doctor.on_call_availability|default:''}}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-light sticky-bottom">
+                <span class="text-primary fw-bold">Doctor: {{doctor.full_name}}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- EDIT MODAL {{doctor.id}} -->
+<div class="modal fade" id="editModal{{doctor.id}}" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white sticky-top">
+                <h5 class="modal-title">EDIT DOCTOR</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+                <form method="POST" action="{% url 'EditDoctor' doctor.id %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <h5 class="text-primary border-bottom pb-2 mb-3">Basic Information</h5>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Employee ID</label>
+                            <input type="text" class="form-control" name="Employee_id" value="{{doctor.Employee_id|default:''}}" maxlength="10">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Full Name *</label>
+                            <input type="text" class="form-control" name="full_name" value="{{doctor.full_name|default:''}}" required>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Gender *</label>
+                            <select class="form-select" name="gender" required>
+                                <option value="">Select Gender</option>
+                                <option value="Male" {% if doctor.gender == 'Male' %}selected{% endif %}>Male</option>
+                                <option value="Female" {% if doctor.gender == 'Female' %}selected{% endif %}>Female</option>
+                                <option value="Other" {% if doctor.gender == 'Other' %}selected{% endif %}>Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Date of Birth *</label>
+                            <input type="date" class="form-control" name="date_of_birth" value="{{doctor.date_of_birth|date:'Y-m-d'}}" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">About Doctor</label>
+                        <textarea class="form-control" name="About_doctor" rows="3">{{doctor.About_doctor|default:''}}</textarea>
+                    </div>
+
+                    <h5 class="text-primary border-bottom pb-2 mb-3">Professional Information</h5>
+<div class="row mb-3">
+    <div class="col-md-6">
+        <label class="form-label fw-bold text-primary">Primary Specialization *</label>
+        <select name="category" id="edit_category_{{doctor.id}}" class="form-control" onchange="filterSubCategories(this.value, 'edit_sub_category_{{doctor.id}}')">
+            <option value="">Select Specialization</option>
+            {% for cat in categories %}
+            <option value="{{ cat.id }}"
+            {% if doctor.category.id == cat.id %}selected{% endif %}>
+                {{ cat.primary_specialization }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label fw-bold text-primary">Sub Specialization</label>
+        <select name="sub_category" id="edit_sub_category_{{doctor.id}}" class="form-control">
+            <option value="">Select Sub Specialization</option>
+            {% for sub in subcategories %}
+            <option value="{{ sub.id }}" data-category="{{ sub.category.id }}"
+            {% if doctor.sub_category.id == sub.id %}selected{% endif %}>
+                {{ sub.sub_specialization }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+</div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Department *</label>
+<!--                            <input type="text" class="form-control" name="department" value="{{doctor.department|default:''}}" required>-->
+                            <select name="sub_category1" id="edit_sub_category1_{{doctor.id}}" class="form-control">
+                                <option value="">Select Department</option>
+                                {% for sub1 in subcategories1 %}
+                                <option value="{{ sub1.id }}" data-category="{{ sub1.category1.id }}"
+                                {% if doctor.sub_category1.id == sub1.id %}selected{% endif %}>
+                                    {{ sub1.department }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Qualifications *</label>
+<!--                            <select class="form-select" name="qualification_options" required>-->
+<!--                                <option value="">Select Qualification</option>-->
+<!--                                <option value="MBBS" {% if doctor.qualification_options == 'MBBS' %}selected{% endif %}>MBBS</option>-->
+<!--                                <option value="MD" {% if doctor.qualification_options == 'MD' %}selected{% endif %}>MD</option>-->
+<!--                                <option value="MS" {% if doctor.qualification_options == 'MS' %}selected{% endif %}>MS</option>-->
+<!--                                <option value="DM" {% if doctor.qualification_options == 'DM' %}selected{% endif %}>DM</option>-->
+<!--                            </select>-->
+                            <select name="category1" id="edit_category1_{{doctor.id}}" class="form-control" onchange="filterSubCategories1(this.value, 'edit_sub_category1_{{doctor.id}}')">
+                                <option value="">Select Qualification</option>
+                                {% for cat1 in categories1 %}
+                                <option value="{{ cat1.id }}"
+                                {% if doctor.category1.id == cat1.id %}selected{% endif %}>
+                                    {{ cat1.qualification_options }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Years of Experience *</label>
+                            <input type="number" class="form-control" name="years_of_experience" value="{{doctor.years_of_experience|default:''}}" min="0" max="70" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Medical Reg. Number *</label>
+                            <input type="text" class="form-control" name="medical_registration_number" value="{{doctor.medical_registration_number|default:''}}" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">Medical Council Name *</label>
+                        <select class="form-select" name="medical_council_name" required>
+                            <option value="">Select Council</option>
+                            <option value="State" {% if doctor.medical_council_name == 'State' %}selected{% endif %}>State</option>
+                            <option value="National" {% if doctor.medical_council_name == 'National' %}selected{% endif %}>National</option>
+                        </select>
+                    </div>
+
+                    <h5 class="text-primary border-bottom pb-2 mb-3">Contact Information</h5>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Official Email *</label>
+                            <input type="email" class="form-control" name="official_email" value="{{doctor.official_email|default:''}}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Mobile Number *</label>
+                            <input type="tel" class="form-control" name="mobile_number" value="{{doctor.mobile_number|default:''}}" pattern="[0-9]{10}" title="Enter 10 digits" required>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Alternate Number</label>
+                            <input type="tel" class="form-control" name="alternate_number" value="{{doctor.alternate_number|default:''}}" pattern="[0-9]{10}" title="Enter 10 digits">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Consultation Languages *</label>
+                            <input type="text" class="form-control" name="consultation_languages" value="{{doctor.consultation_languages|default:''}}" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">Emergency Contact Number</label>
+                        <input type="tel" class="form-control" name="emergency_contact_number" value="{{doctor.emergency_contact_number|default:''}}" pattern="[0-9]{10}" title="Enter 10 digits">
+                    </div>
+
+                    <h5 class="text-primary border-bottom pb-2 mb-3">Work Information</h5>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Employment Type *</label>
+                            <select class="form-select" name="Employment_type" required>
+                                <option value="">Select Type</option>
+                                <option value="Full-time" {% if doctor.Employment_type == 'Full-time' %}selected{% endif %}>Full-time</option>
+                                <option value="Consultant" {% if doctor.Employment_type == 'Consultant' %}selected{% endif %}>Consultant</option>
+                                <option value="Visiting" {% if doctor.Employment_type == 'Visiting' %}selected{% endif %}>Visiting</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Hospital / Clinic *</label>
+                            <input type="text" class="form-control" name="hospital_name" value="{{doctor.hospital_name|default:''}}" required>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Branch / Location *</label>
+                            <input type="text" class="form-control" name="location" value="{{doctor.location|default:''}}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Room / Cabin Number</label>
+                            <input type="text" class="form-control" name="Room_number" value="{{doctor.Room_number|default:''}}">
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Shift Timings *</label>
+                            <input type="text" class="form-control" name="shift_timings" value="{{doctor.shift_timings|default:''}}" placeholder="e.g., 9 AM - 5 PM" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">On-Call Availability</label>
+                            <select class="form-select" name="on_call_availability">
+                                <option value="">Select</option>
+                                <option value="Yes" {% if doctor.on_call_availability == 'Yes' %}selected{% endif %}>Yes</option>
+                                <option value="No" {% if doctor.on_call_availability == 'No' %}selected{% endif %}>No</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">Profile Image</label>
+                        <input type="file" class="form-control" name="profile_image" accept="image/*">
+                        {% if doctor.profile_image %}
+                        <div class="mt-2 p-2 border bg-light">
+                            <p class="mb-2 fw-bold">Current Image:</p>
+                            <img src="{{doctor.profile_image.url}}" class="img-thumbnail" style="max-width:100px;">
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="text-center border-top pt-3">
+                        <button type="submit" class="btn btn-primary px-4">SAVE CHANGES</button>
+                        <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">CANCEL</button>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer bg-light sticky-bottom">
+                <span class="text-primary fw-bold"></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- DELETE MODAL {{doctor.id}} -->
+<div class="modal fade" id="deleteModal{{doctor.id}}" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white sticky-top">
+                <h5 class="modal-title">DELETE DOCTOR</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    Are you sure you want to permanently delete this doctor?
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-body d-flex gap-3">
+                        {% if doctor.profile_image %}
+                        <img src="{{doctor.profile_image.url}}" style="width:80px; height:80px; object-fit:cover;" class="border" onerror="this.src='/static/default-doctor.png'">
+                        {% else %}
+                        <div class="border d-flex align-items-center justify-content-center bg-light" style="width:80px; height:80px;">
+                            <span class="text-muted small">No Image</span>
+                        </div>
+                        {% endif %}
+                        <div>
+                            <h6 class="fw-bold mb-2">{{doctor.full_name}}</h6>
+                            <p class="mb-1 text-muted">{{doctor.category.primary_specialization}}</p>
+                            <p class="mb-0 text-muted">{{doctor.official_email}}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <form method="POST" action="{% url 'doctorDelete' doctor.id %}">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-center gap-3">
+                        <button type="submit" class="btn btn-danger px-4">DELETE</button>
+                        <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">CANCEL</button>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer bg-light sticky-bottom">
+                <span class="text-primary fw-bold"></span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Bootstrap JS Bundle (required for modal functionality) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+<script>
+function filterSubCategories(categoryId, targetSelectId) {
+    const targetSelect = document.getElementById(targetSelectId);
+    const options = targetSelect.querySelectorAll('option');
+
+    // Hide all options first
+    options.forEach(opt => {
+        if (opt.value === '') {
+            opt.style.display = 'block'; // Always show the placeholder
+        } else {
+            opt.style.display = 'none';
+        }
+    });
+
+    // Show options that match the selected category
+    if (categoryId) {
+        options.forEach(opt => {
+            if (opt.dataset.category == categoryId) {
+                opt.style.display = 'block';
+            }
+        });
+    } else {
+        // If no category selected, show all options
+        options.forEach(opt => {
+            opt.style.display = 'block';
+        });
+    }
+}
+
+// Initialize filters on page load
+document.addEventListener('DOMContentLoaded', function() {
+    // For add modal
+    const addCategory = document.getElementById('add_category');
+    if (addCategory) {
+        filterSubCategories(addCategory.value, 'add_sub_category');
+    }
+
+    // For edit modals
+    {% for doctor in doctor %}
+    const editCategory{{doctor.id}} = document.getElementById('edit_category_{{doctor.id}}');
+    if (editCategory{{doctor.id}}) {
+        filterSubCategories(editCategory{{doctor.id}}.value, 'edit_sub_category_{{doctor.id}}');
+    }
+    {% endfor %}
+});
+
+
+    function filterSubCategories1(category1Id, targetSelect1Id) {
+    const targetSelect1 = document.getElementById(targetSelect1Id);
+    if (!targetSelect1) return;
+
+    const options1 = targetSelect1.querySelectorAll('option');
+
+    // Hide all options first
+    options1.forEach(opt1 => {
+        if (opt1.value === '') {
+            opt1.style.display = 'block'; // Always show the placeholder
+        } else {
+            opt1.style.display = 'none';
+        }
+    });
+
+    // Show options that match the selected category
+    if (category1Id) {
+        options1.forEach(opt1 => {
+            // Use dataset.category (not dataset.category1)
+            if (opt1.dataset.category == category1Id) {
+                opt1.style.display = 'block';
+            }
+        });
+    } else {
+        // If no category selected, show all options
+        options1.forEach(opt1 => {
+            opt1.style.display = 'block';
+        });
+    }
+}
+
+// Initialize filters on page load
+document.addEventListener('DOMContentLoaded', function() {
+    // For add modal - category1
+    const addCategory1 = document.getElementById('add_category1');
+    if (addCategory1) {
+        filterSubCategories1(addCategory1.value, 'add_sub_category1');
+    }
+
+    // For add modal - category
+    const addCategory = document.getElementById('add_category');
+    if (addCategory) {
+        filterSubCategories(addCategory.value, 'add_sub_category');
+    }
+
+    // For edit modals
+    {% for doctor in doctor %}
+    const editCategory1{{doctor.id}} = document.getElementById('edit_category1_{{doctor.id}}');
+    if (editCategory1{{doctor.id}}) {
+        filterSubCategories1(editCategory1{{doctor.id}}.value, 'edit_sub_category1_{{doctor.id}}');
+    }
+
+    const editCategory{{doctor.id}} = document.getElementById('edit_category_{{doctor.id}}');
+    if (editCategory{{doctor.id}}) {
+        filterSubCategories(editCategory{{doctor.id}}.value, 'edit_sub_category_{{doctor.id}}');
+    }
+    {% endfor %}
+});
+</script>
+</html>
+{% endblock %}

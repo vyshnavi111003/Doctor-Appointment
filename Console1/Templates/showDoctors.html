@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+
+    <div class="mb-3">
+        <a href="{% url 'doctorList' %}" class="btn btn-primary">
+            VIEW ALL DOCTORS
+        </a>
+    </div>
+
+    {% if doctors %}
+    <div class="row">
+        {% for doctor in doctors %}
+        <div class="col-md-3">
+            <br>
+            <div class="card" style="width:18rem;">
+                <a href="{% url 'DoctorDetails' doctor.id %}">
+                    <img src="{{ doctor.profile_image.url }}"
+                         class="card-img-top"
+                         alt="{{ doctor.full_name }}"
+                         style="cursor: pointer;">
+                </a>
+
+                <div class="card-body">
+                    <h5 class="card-text">{{ doctor.full_name }}</h5>
+                    <h4 class="card-subtitle">{{ doctor.sub_category1.department }}</h4>
+                    <p class="card-text">{{ doctor.About_doctor }}</p>
+
+                    <a href="{% url 'DoctorDetails' doctor.id %}" class="btn btn-primary">
+                        Go Somewhere
+                    </a>
+                </div>
+
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <p style="color:red;">No Doctors details Found</p>
+    {% endif %}
+
+</div>
+
+<!-- ✅ PAGINATION -->
+<nav aria-label="Page navigation">
+<div class="d-flex justify-content-center mt-4">
+
+        {% if doctors.has_other_pages %}
+<ul class="pagination">
+
+            <!-- PREVIOUS -->
+            {% if doctors.has_previous %}
+<li class="page-item">
+<a class="page-link" href="?page={{ doctors.previous_page_number }}">Previous</a>
+</li>
+            {% else %}
+<li class="page-item disabled">
+<span class="page-link">Previous</span>
+</li>
+            {% endif %}
+
+            <!-- PAGE NUMBERS -->
+            {% for i in doctors.paginator.page_range %}
+                {% if doctors.number == i %}
+<li class="page-item active">
+<span class="page-link">{{ i }}</span>
+</li>
+                {% else %}
+<li class="page-item">
+<a class="page-link" href="?page={{ i }}">{{ i }}</a>
+</li>
+                {% endif %}
+            {% endfor %}
+
+            <!-- NEXT -->
+            {% if doctors.has_next %}
+<li class="page-item">
+<a class="page-link" href="?page={{ doctors.next_page_number }}">Next</a>
+</li>
+            {% else %}
+<li class="page-item disabled">
+<span class="page-link">Next</span>
+</li>
+            {% endif %}
+
+        </ul>
+        {% endif %}
+
+    </div>
+</nav>
+{% endblock %}
